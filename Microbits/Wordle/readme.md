@@ -1,6 +1,3 @@
-Absolutely\! Let's break down your original Wordle code line by line so you understand what each part does, why it's there, and how the whole program works together.
-
-I'll explain it as if we're building the game from scratch.
 
 # Step-by-step Python Wordle tutorial
 
