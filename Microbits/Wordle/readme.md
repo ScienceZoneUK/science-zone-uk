@@ -1,718 +1,775 @@
-# Understanding the Wordle Python Code – Step by Step
+Absolutely\! Let's break down your original Wordle code line by line so you understand what each part does, why it's there, and how the whole program works together.
 
-This code creates a simple version of the game Wordle using Python.
+I'll explain it as if we're building the game from scratch.
 
-The player has 6 attempts to guess a secret 5-letter word. After each guess, the program gives feedback:
+# Step-by-step Python Wordle tutorial
 
-- 🟩 G (Green): The letter is correct and in the correct position.
-- 🟨 Y (Yellow): The letter is in the secret word but in the wrong position.
-- ⬛ B (Black/Grey): The letter is not in the secret word (or there are no remaining occurrences of it).
+## Step 1: Importing random
 
-Let's break the code down into smaller sections so you understand what each part does and why it is needed.
+python
 
-# Step 1: Importing the random word function
-
-```
-from words import get_random_word
+```python
+import random
 ```
 
-This imports a function called `get_random_word` from another Python file called `words.py`.
+What does this do?
 
-What does it do?
+Python has built-in modules that give you extra functionality.
 
-It allows the program to select a random word for the player to guess.
+Here, we're importing the `random` module, which allows us to randomly select a word.
 
-For example, the function might return:
+Later in your code, you use:
 
-```
-"apple"
-```
+python
 
-You don't need to write the random word selection yourself because the function is already provided by the `words` module.
-
-# Step 2: Setting the number of attempts
-
-```
-NUM_ATTEMPTS = 6
+```python
+answer = random.choice(WORDS)
 ```
 
-This creates a variable called `NUM_ATTEMPTS` and sets its value to `6`.
+This randomly chooses one word from your word list.
 
-This means the player gets six opportunities to guess the correct word.
+For example, if your list contains:
 
-Why use capital letters?
+python
 
-In Python, capital letters are commonly used for constants (values that should stay the same throughout the program).
-
-Instead of writing `6` repeatedly throughout your code, you can use `NUM_ATTEMPTS`.
-
-# Step 3: Creating the main function
-
-```
-def main():
+```python
+WORDS = ["APPLE", "CRANE", "BRAIN", "PLANT"]
 ```
 
-This defines a function called `main()`.
+Python might randomly select `"CRANE"`.
 
-A function is a block of code that performs a particular task.
+That becomes the secret word the player needs to guess.
 
-In this case, `main()` contains the main instructions for running the Wordle game.
+Remember: `random.choice()` selects one random item from a list.
 
-Nothing inside the function runs just because you define it. It needs to be called later.
+## Step 2: Creating your word list
 
-# Step 4: Displaying the welcome message
+python
 
-```
-print("Welcome to Wordle!")
-```
-
-This displays a welcome message when the game starts.
-
-The player will see:
-
-```
-Welcome to Wordle!
+```python
+WORDS = [
+    "APPLE", "CRANE", "BRAIN", "PLANT",
+    "HOUSE", "WATER", "MUSIC", "TRAIN",
+    "LIGHT", "WORLD", "GRAPE", "STONE"
+]
 ```
 
-The `print()` function displays information on the screen.
+This is a Python list.
 
-# Step 5: Choosing the secret word
+A list allows you to store multiple values in one variable.
 
+In this case, you're storing all the possible answers for your Wordle game.
+
+A few things to understand:
+
+- `WORDS` is the variable name.
+- [ ]tells Python that you're creating a list.
+- Each word is a string because it's surrounded by quotation marks.
+- Each word is separated by a comma.
+
+Why are all the words five letters?
+
+Because your game is designed around guessing five-letter words.
+
+You could add more words whenever you want.
+
+## Step 3: Creating the check\_guess function
+
+This is one of the most important parts of your program.
+
+python
+
+```python
+def check_guess(guess, answer):
 ```
-secret_word = get_random_word()
-```
 
-This calls the imported function and stores the randomly selected word inside a variable called `secret_word`.
+Let's break this down.
+
+- `def` tells Python you're creating a function.
+- `check_guess` is the function's name.
+- `guess` is the word entered by the player.
+- `answer` is the secret word randomly selected by the computer.
+
+The purpose of this function is to compare the player's guess against the secret word.
 
 For example:
 
-```
-secret_word = "apple"
-```
+python
 
-The player doesn't see this word.
-
-The program will use it to check whether the player's guesses are correct.
-
-# Step 6: Giving the player six attempts
-
-```
-for attempt in range(NUM_ATTEMPTS):
+```python
+guess = "CRANE"
+answer = "CRATE"
 ```
 
-This is a `for` loop.
+The function needs to work out which letters are correct.
 
-It repeats the code inside it six times because `NUM_ATTEMPTS` equals 6.
+## Step 4: Creating the result list
 
-Let's look at what `range(6)` produces:
+In your original code, you need:
 
-```
-0, 1, 2, 3, 4, 5
-```
+python
 
-Notice that Python starts counting from zero.
-
-| Attempt variable | Actual attempt |
-| ---------------- | -------------- |
-| 0                | Attempt 1      |
-| 1                | Attempt 2      |
-| 2                | Attempt 3      |
-| 3                | Attempt 4      |
-| 4                | Attempt 5      |
-| 5                | Attempt 6      |
-
-The variable `attempt` keeps track of which attempt the player is currently on.
-
-# Step 7: Asking the player for a guess
-
-```
-guess = input("Enter your guess: ").lower()
-```
-
-This asks the player to enter a word.
-
-For example:
-
-```
-Enter your guess: APPLE
-```
-
-The `.lower()` method converts the player's input into lowercase.
-
-Therefore:
-
-```
-"APPLE" → "apple"
-```
-
-Why is this important?
-
-It ensures that the program compares words consistently.
-
-Without `.lower()`, Python might treat `"APPLE"` and `"apple"` as different strings.
-
-# Step 8: Making sure the guess has five letters
-
-```
-while len(guess) != 5:    print("Please enter a 5-letter word.")    guess = input("Enter your guess: ").lower()
-```
-
-This is a `while` loop.
-
-It checks whether the player's guess contains exactly five characters.
-
-Let's break it down:
-
-1\. `len(guess)`
-
-The `len()` function counts how many characters are in a string.
-
-For example:
-
-```
-len("apple")  # 5len("cat")    # 3len("banana") # 6
-```
-
-2\. `!= 5`
-
-The `!=` operator means "not equal to".
-
-Therefore:
-
-```
-while len(guess) != 5:
-```
-
-Means:
-
-"Keep repeating this code while the guess is not five characters long."
-
-3\. Asking again
-
-If the player enters a word that is too short or too long, the program displays:
-
-```
-Please enter a 5-letter word.
-```
-
-It then asks for another guess.
-
-Important concept
-
-A `while` loop repeats until its condition becomes false.
-
-In this example, the loop stops when the player enters a five-character guess.
-
-# Step 9: Creating a list of the secret word's letters
-
-```
-remaining_letters = []for i in range(5):    remaining_letters.append(secret_word[i])
-```
-
-This is one of the most important sections to understand.
-
-The purpose is to create a list containing all the letters in the secret word.
-
-Let's imagine:
-
-```
-secret_word = "apple"
-```
-
-First:
-
-```
-remaining_letters = []
-```
-
-Creates an empty list.
-
-Then:
-
-```
-for i in range(5):
-```
-
-Repeats five times, with `i` taking the values:
-
-```
-0, 1, 2, 3, 4
-```
-
-Next:
-
-```
-remaining_letters.append(secret_word[i])
-```
-
-This takes each letter from the secret word and adds it to the list.
-
-Here's what happens:
-
-| i | secret_word[i] | remaining_letters         |
-| - | -------------- | ------------------------- |
-| 0 | a              | ['a']                     |
-| 1 | p              | ['a', 'p']                |
-| 2 | p              | ['a', 'p', 'p']           |
-| 3 | l              | ['a', 'p', 'p', 'l']      |
-| 4 | e              | ['a', 'p', 'p', 'l', 'e'] |
-
-At the end:
-
-```
-remaining_letters = ['a', 'p', 'p', 'l', 'e']
-```
-
-But why do we need this list?
-
-We need it to keep track of which letters are still available to be matched.
-
-This is especially important when the secret word contains repeated letters.
-
-For example, `"apple"` contains two `p` letters. The program must not incorrectly award yellow for more `p` letters than the secret word actually contains.
-
-# Step 10: Comparing the guess with the secret word
-
-```
-result = []for i in range(5):    if secret_word[i] == guess[i]:        # It's a match!        result.append("G")        # Update the remaining letters        remaining_letters.remove(secret_word[i])    else:        # Not an exact match        result.append("B")
-```
-
-This section checks whether each guessed letter is in the correct position.
-
-First:
-
-```
+```python
 result = []
 ```
 
-Creates an empty list to store the feedback.
+This creates an empty list.
 
-The program then checks each letter individually.
+Why?
 
-Let's use this example:
+Because we need somewhere to store the results of checking each letter.
 
-```
-secret_word = "apple"guess = "ample"
-```
+Imagine the player guesses:
 
-The comparison looks like this:
+python
 
-| Position | Secret word | Guess | Match? |
-| -------- | ----------- | ----- | ------ |
-| 0        | a           | a     | Yes    |
-| 1        | p           | m     | No     |
-| 2        | p           | p     | Yes    |
-| 3        | l           | l     | Yes    |
-| 4        | e           | e     | Yes    |
-
-The code:
-
-```
-if secret_word[i] == guess[i]:
+```python
+guess = "CRANE"
+answer = "CRATE"
 ```
 
-Checks whether the letters at the same position are equal.
+As we check each letter, we'll add a colour to the result list.
 
-If they are equal:
+For example:
 
-```
-result.append("G")
-```
+python
 
-Adds `"G"` to the result list.
-
-If they aren't equal:
-
-```
-result.append("B")
+```python
+result = ["🟩", "🟩", "🟩", "⬛", "⬛"]
 ```
 
-Adds `"B"`.
+The list starts empty and gets populated as the program checks each letter.
 
-For our example, the result becomes:
+## Step 5: The for loop
 
-```
-result = ["G", "B", "G", "G", "G"]
-```
+python
 
-But what does this part do?
-
-```
-remaining_letters.remove(secret_word[i])
-```
-
-When a letter is an exact match, it removes that letter from `remaining_letters`.
-
-For example, if the secret word is `"apple"` and the first letter is correctly guessed, the list changes from:
-
-```
-['a', 'p', 'p', 'l', 'e']
-```
-
-To:
-
-```
-['p', 'p', 'l', 'e']
-```
-
-We remove it because that letter has already been matched.
-
-This prevents the program from counting it again as a yellow letter.
-
-# Step 11: Looking for yellow letters
-
-```
-for i in range(5):    if result[i] == "B":        if guess[i] in remaining_letters:            result[i] = "Y"            remaining_letters.remove(guess[i])
-```
-
-This section checks for letters that are in the secret word but in the wrong position.
-
-Remember:
-
-- `"G"` means correct position.
-- `"B"` means not an exact match yet.
-- `"Y"` means the letter exists somewhere else in the secret word.
-
-Let's break it down.
-
-1\. Loop through each position
-
-```
+```python
 for i in range(5):
 ```
 
-Checks all five positions again.
+This tells Python to repeat a section of code five times.
 
-2\. Only check letters that weren't green
+Why five?
 
+Because every word in your game has five letters.
+
+The variable `i` represents the current position being checked.
+
+Here's how it works:
+
+| Loop | Value of `i` | Letter position |
+| --- | --- | --- |
+| 1 | 0 | 1st letter |
+| 2 | 1 | 2nd letter |
+| 3 | 2 | 3rd letter |
+| 4 | 3 | 4th letter |
+| 5 | 4 | 5th letter |
+
+Important: Python starts counting from zero, not one.
+
+So when you write:
+
+python
+
+```python
+guess[i]
 ```
-if result[i] == "B":
-```
 
-We only want to check letters that weren't already exact matches.
-
-3\. Check whether the guessed letter exists in the remaining letters
-
-```
-if guess[i] in remaining_letters:
-```
-
-The `in` operator checks whether something exists inside a list.
+You're accessing a specific letter in the word.
 
 For example:
 
-```
-"p" in ["p", "l", "e"]  # True"z" in ["p", "l", "e"]  # False
-```
+python
 
-4\. Change the result to yellow
+```python
+guess = "CRANE"
 
-```
-result[i] = "Y"
-```
-
-If the letter exists in the remaining letters, we change its result from `"B"` to `"Y"`.
-
-5\. Remove the matched letter
-
-```
-remaining_letters.remove(guess[i])
+print(guess[0])  # C
+print(guess[1])  # R
+print(guess[2])  # A
 ```
 
-This removes the letter so it cannot be matched again.
+This is called indexing.
 
-This is important for handling repeated letters correctly.
+## Step 6: Checking for green letters
 
-### Example of yellow letters
+python
 
-Secret word:
-
-```
-"apple"
-```
-
-Guess:
-
-```
-"pleat"
+```python
+if guess[i] == answer[i]:
+    result.append("🟩")
 ```
 
-The comparison is:
+This is an `if` statement.
 
-| Position | Secret | Guess | Result |
-| -------- | ------ | ----- | ------ |
-| 1        | a      | p     | Yellow |
-| 2        | p      | l     | Yellow |
-| 3        | p      | e     | Yellow |
-| 4        | l      | a     | Yellow |
-| 5        | e      | t     | Grey   |
+It checks whether the guessed letter matches the answer letter in the same position.
 
-The result is:
+Let's use:
 
-```
-["Y", "Y", "Y", "Y", "B"]
+python
+
+```python
+guess = "CRANE"
+answer = "CRATE"
 ```
 
-# Step 12: Building the result string
+When `i = 0`:
 
-```
-result_str = "Result:"for i in range(5):
-```
+python
 
-Now that the program knows which letters are green, yellow and grey, it needs to display the results to the player.
-
-First:
-
-```
-result_str = "Result:"
+```python
+guess[0] == answer[0]
 ```
 
-Creates a string that will contain the final feedback.
+This becomes:
 
-Then the loop goes through each letter.
+python
 
-### If the letter is green
-
-```
-if result[i] == "G":    result_str = f"{result_str} [{guess[i]}]"
+```python
+"C" == "C"
 ```
 
-The letter is placed inside square brackets.
+That's TRUE\!
 
-Example:
+So Python executes:
 
-```
-[a]
-```
+python
 
-### If the letter is yellow
-
-```
-if result[i] == "Y":    result_str = f"{result_str} ({guess[i]})"
+```python
+result.append("🟩")
 ```
 
-The letter is placed inside parentheses.
+`.append()` adds something to the end of a list.
 
-Example:
+Our result list now looks like:
 
-```
-(p)
-```
+python
 
-### If the letter is grey
-
-```
-if result[i] == "B":    result_str = f"{result_str} {guess[i]}"
+```python
+["🟩"]
 ```
 
-The letter is displayed without brackets or parentheses.
+When `i = 1`:
 
-Example:
+python
 
+```python
+"R" == "R"
 ```
-m
+
+Again, TRUE.
+
+The result becomes:
+
+python
+
+```python
+["🟩", "🟩"]
 ```
 
-What is an f-string?
+This continues for all five letters.
 
-An f-string allows you to insert variables into a string.
+The green square means the letter is correct AND in the correct position.
+
+## Step 7: Checking for yellow letters
+
+python
+
+```python
+elif guess[i] in answer:
+    result.append("🟨")
+```
+
+Let's break this down.
+
+`elif` means "else if".
+
+Python only checks this condition if the previous `if` condition was false.
+
+The expression:
+
+python
+
+```python
+guess[i] in answer
+```
+
+checks whether the guessed letter exists anywhere inside the secret word.
 
 For example:
 
-```
-name = "Alex"print(f"Hello {name}")
-```
+python
 
-Output:
-
-```
-Hello Alex
+```python
+guess = "CRANE"
+answer = "CRATE"
 ```
 
-In your code:
+At position 3:
 
-```
-result_str = f"{result_str} [{guess[i]}]"
-```
+python
 
-It takes the existing result string and adds the next letter.
-
-# Step 13: Printing the result
-
-```
-print(result_str)
+```python
+guess[3] == "N"
+answer[3] == "T"
 ```
 
-This displays the feedback to the player.
+They're not equal.
 
-For example, if the secret word is `"apple"` and the guess is `"ample"`, the output would be:
+So the first `if` fails.
 
-```
-Result: [a] m [p] [l] [e]
-```
+Python moves to the `elif`:
 
-The square brackets represent green letters.
+python
 
-The letters without brackets represent grey letters.
-
-# Step 14: Checking whether the player won
-
-```
-if secret_word == guess:    print(f"Congratulations! You guessed the word in {attempt + 1} tries!")    break
+```python
+"N" in "CRATE"
 ```
 
-This checks whether the player's guess matches the secret word exactly.
+This is FALSE.
 
-1\. Compare the words
+So it doesn't add yellow.
 
-```
-if secret_word == guess:
-```
+At position 4:
 
-The `==` operator checks whether two values are equal.
+python
 
-2\. Display the winning message
-
-```
-print(f"Congratulations! You guessed the word in {attempt + 1} tries!")
+```python
+"E" in "CRATE"
 ```
 
-Notice:
+This is TRUE.
 
+The program adds a yellow square.
+
+The yellow square means the letter exists in the answer but is in the wrong position.
+
+## Step 8: Checking for black letters
+
+python
+
+```python
+else:
+    result.append("⬛")
 ```
-attempt + 1
-```
 
-Remember that Python starts counting at zero.
-
-So we add one to show the actual attempt number.
+`else` runs when neither the `if` nor the `elif` conditions are true.
 
 For example:
 
-| attempt | attempt + 1 |
-| ------- | ----------- |
-| 0       | 1           |
-| 1       | 2           |
-| 2       | 3           |
-| 3       | 4           |
-| 4       | 5           |
-| 5       | 6           |
+python
 
-3\. Stop the loop
-
-```
-break
+```python
+guess = "CRANE"
+answer = "CRATE"
 ```
 
-The `break` statement immediately stops the loop.
-
-Without `break`, the game would continue asking for guesses even after the player had won.
-
-# Step 15: Checking whether it was the last attempt
-
-```
-if attempt == NUM_ATTEMPTS - 1:    print(f"Better luck next time! The correct word was '{secret_word}'.")
-```
-
-This checks whether the player has used their final attempt.
-
-Remember:
-
-```
-NUM_ATTEMPTS = 6
-```
+The letter `N` doesn't exist anywhere in `CRATE`.
 
 Therefore:
 
-```
-NUM_ATTEMPTS - 1
-```
+python
 
-Equals:
-
-```
-5
+```python
+"N" in "CRATE"
 ```
 
-The `attempt` variable starts at zero, so the final attempt is when `attempt == 5`.
+Returns FALSE.
 
-If the player hasn't guessed correctly by then, the program displays:
+Python executes:
 
-```
-Better luck next time! The correct word was 'apple'.
-```
+python
 
-# Step 16: Starting the program
-
-```
-if __name__ == "__main__":    main()
+```python
+result.append("⬛")
 ```
 
-This is a common Python programming structure.
+This tells the player that the letter isn't in the answer.
+
+## Step 9: Returning the result
+
+python
+
+```python
+return "".join(result)
+```
+
+This is important.
+
+Remember, `result` is a list:
+
+python
+
+```python
+["🟩", "🟩", "🟩", "⬛", "🟩"]
+```
+
+But we want to display it as one continuous string.
+
+`.join()` combines the list elements into a single string.
+
+For example:
+
+python
+
+```python
+"".join(["A", "B", "C"])
+```
+
+Produces:
+
+python
+
+```python
+"ABC"
+```
+
+So your function returns the five colour symbols together.
+
+# Step 10: Creating the play function
+
+python
+
+```python
+def play():
+```
+
+Now we're creating another function.
+
+This function controls the actual game.
+
+Think of it this way:
+
+- `check_guess()` checks the letters.
+- `play()` controls the game itself.
+
+Inside `play()`, you have:
+
+python
+
+```python
+answer = random.choice(WORDS)
+attempts = 6
+```
+
+The first line randomly chooses the secret word.
+
+The second line sets the number of attempts the player has.
+
+For example:
+
+python
+
+```python
+answer = "APPLE"
+attempts = 6
+```
+
+The player now has six guesses to find APPLE.
+
+## Step 11: Displaying the instructions
+
+python
+
+```python
+print("\n=== WORDLE CLI ===")
+print("Guess the 5-letter word!")
+print("You have 6 attempts.\n")
+```
+
+These are simply print statements.
+
+`print()` displays text in the terminal.
+
+What does `\n` mean?
+
+It creates a new line.
+
+For example:
+
+python
+
+```python
+print("\nHELLO")
+```
+
+Adds a blank line before displaying HELLO.
+
+## Step 12: Creating the attempts loop
+
+python
+
+```python
+for attempt in range(attempts):
+```
+
+This is another for loop.
+
+Remember that `attempts = 6`.
+
+Therefore:
+
+python
+
+```python
+range(6)
+```
+
+Repeats the code six times.
+
+The variable `attempt` tracks which attempt the player is currently on.
+
+| Loop | Attempt value | Display |
+| --- | --- | --- |
+| 1 | 0 | Attempt 1/6 |
+| 2 | 1 | Attempt 2/6 |
+| 3 | 2 | Attempt 3/6 |
+| 4 | 3 | Attempt 4/6 |
+| 5 | 4 | Attempt 5/6 |
+| 6 | 5 | Attempt 6/6 |
+
+Again, Python starts at zero.
+
+## Step 13: Getting the player's guess
+
+python
+
+```python
+guess = input(
+    f"Attempt {attempt + 1}/6: "
+).upper().strip()
+```
+
+This line does three things.
+
+1. `input()`
+
+Gets information from the user.
+
+For example:
+
+python
+
+```python
+guess = input("Enter a word: ")
+```
+
+The player types a word and presses Enter.
+
+2. `.upper()`
+
+Converts the player's input into uppercase.
+
+For example:
+
+python
+
+```python
+"apple".upper()
+```
+
+Becomes:
+
+python
+
+```python
+"APPLE"
+```
+
+This makes comparisons easier because your answer words are uppercase.
+
+3. `.strip()`
+
+Removes unnecessary spaces from the beginning and end of the input.
+
+For example:
+
+python
+
+```python
+" APPLE ".strip()
+```
+
+Becomes:
+
+python
+
+```python
+"APPLE"
+```
+
+The `f` before the string allows you to insert variables directly into the text.
+
+This is called an f-string.
+
+## Step 14: Validating the player's guess
+
+python
+
+```python
+if len(guess) != 5 or not guess.isalpha():
+    print("Enter a valid 5-letter word!\n")
+    continue
+```
+
+This prevents the player from entering invalid guesses.
 
 Let's break it down.
 
-What is `__name__`?
+`len(guess)`
 
-Python automatically creates a special variable called `__name__`.
+Counts how many characters are in the guess.
 
-When you run a Python file directly, Python sets:
+python
 
+```python
+len("APPLE")
 ```
-__name__ = "__main__"
+
+Returns `5`.
+
+`!= 5`
+
+Means "is not equal to five".
+
+`guess.isalpha()`
+
+Checks whether the input contains only alphabetic characters.
+
+For example:
+
+python
+
+```python
+"APPLE".isalpha()  # True
+"12345".isalpha()  # False
+"APP12".isalpha()  # False
 ```
 
-Therefore:
+`or`
 
+Means either condition can make the overall condition true.
+
+`not`
+
+Reverses a Boolean value.
+
+So:
+
+python
+
+```python
+not guess.isalpha()
 ```
+
+Means the guess contains something other than letters.
+
+`continue`
+
+This is particularly important.
+
+It tells Python to skip the remaining code in the current loop and move to the next iteration.
+
+In other words, if someone enters an invalid word, they have to try again.
+
+One thing to note: your invalid input still uses up one loop iteration, meaning it costs the player an attempt.
+
+## Step 15: Calling your check\_guess function
+
+python
+
+```python
+result = check_guess(guess, answer)
+```
+
+This connects your two functions\!
+
+You're taking the player's guess and the secret answer and sending them into `check_guess()`.
+
+For example:
+
+python
+
+```python
+result = check_guess("CRANE", "CRATE")
+```
+
+The function compares the two words and returns the colour results.
+
+Those results are stored inside the variable `result`.
+
+Then:
+
+python
+
+```python
+print(result)
+```
+
+Displays the colours in the terminal.
+
+## Step 16: Checking if the player won
+
+python
+
+```python
+if guess == answer:
+    print("\nCongratulations! You won!")
+    return
+```
+
+This checks whether the player's entire guess matches the secret word.
+
+For example:
+
+python
+
+```python
+guess = "APPLE"
+answer = "APPLE"
+```
+
+The condition is TRUE.
+
+The player wins\!
+
+But what does `return` do?
+
+In this case, it immediately exits the `play()` function.
+
+This stops the game from continuing through the remaining attempts.
+
+## Step 17: Game over
+
+python
+
+```python
+print(f"\nGame over! The word was {answer}.")
+```
+
+This line is outside your `for` loop.
+
+That means it only runs if the loop finishes without the player winning.
+
+For example, if the player uses all six attempts without guessing correctly, Python displays the secret answer.
+
+## Step 18: Starting the game
+
+python
+
+```python
 if __name__ == "__main__":
+    play()
 ```
 
-Checks whether the file is being run directly.
+This is a Python convention.
 
-If it is, the program calls:
+It tells Python to run the `play()` function when you execute this file directly.
 
-```
-main()
-```
+You can think of it as the starting point of your game.
 
-This starts the Wordle game.
+Without calling `play()`, defining the function doesn't automatically start the game.
 
-# Putting everything together
-
-Here is the entire game broken down into its main stages:
-
-## How the Wordle program works
-
-1. Start the game
-
-   Display the welcome message and select a random secret word.
-2. Ask for a guess
-
-   Let the player enter a five-letter word.
-3. Validate the guess
-
-   Keep asking until the player enters exactly five characters.
-4. Create the remaining letters list
-
-   Store the letters of the secret word.
-5. Find green letters
-
-   Check which guessed letters are in the correct positions.
-6. Find yellow letters
-
-   Check whether the remaining guessed letters appear elsewhere in the secret word.
-7. Display feedback
-
-   Show the player which letters were green, yellow or grey.
-8. Check whether the player won
-
-   If the guess is correct, display a congratulations message and stop.
-9. Check remaining attempts
-
-   If the player has used all six attempts, reveal the secret word.
-
-# Test your understanding
-
-Here are five questions to help you check whether you've understood the code.
+# Putting everything together: How your game flows
 
